@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --ink:#0B1020; --blue:#60A5FA; --amber:#F59E0B; --muted:#9CA3AF; --card:#161D2F; --edge:#2A3350; --vio:#A78BFA; --teal:#34D399; --red:#F87171; }
+  html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--ink); }
+  body { font-family: Inter, sans-serif; color:#fff; }
+  .layer { position:absolute; inset:0; display:none; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .center { position:absolute; left:0; right:0; text-align:center; }
+  .bl { color:var(--blue); } .am { color:var(--amber); }
+  .glow { position:absolute; width:1500px; height:1500px; left:210px; top:-260px; border-radius:50%;
+          background:radial-gradient(circle, rgba(96,165,250,0.11), rgba(11,16,32,0) 60%); }
+  .kicker { position:absolute; left:120px; top:70px; font-size:26px; letter-spacing:6px; font-weight:700; color:var(--amber); }
+  .kicker span { color:var(--muted); font-weight:500; }
+  .h1 { font-size:72px; font-weight:800; letter-spacing:-2px; }
+  .cap { font-size:32px; color:var(--muted); }
+  .sub { position:absolute; left:160px; right:160px; bottom:52px; text-align:center; font-size:34px; line-height:46px;
+         color:#E8EBF5; font-weight:500; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+  .card { position:absolute; border-radius:24px; background:var(--card); border:2px solid var(--edge); box-sizing:border-box; }
+  .tok { position:absolute; width:40px; height:40px; border-radius:9px; background:#374151; }
+  .cell { position:absolute; width:22px; height:22px; border-radius:4px; background:var(--blue); }
+  .bar { position:absolute; border-radius:10px; }
+  .pill { display:inline-block; padding:10px 26px; border-radius:30px; border:2px solid var(--blue); color:var(--blue); font-size:28px; font-weight:700; letter-spacing:1px; }
+  .kv { position:absolute; width:74px; height:74px; border-radius:14px; text-align:center; line-height:74px; font-size:40px; font-weight:800; }
+  .tile { position:absolute; border-radius:28px; background:var(--card); border:2px solid var(--edge); box-sizing:border-box; padding:40px; }
+</style></head>
+<body>
+<div class="glow"></div>
+
+<!-- ============ 1. PROBLEM ============ -->
+<div class="layer" id="problem">
+  <div class="kicker">01 &nbsp;THE PROBLEM</div>
+  <div id="p_a">
+    <div class="center cap" style="top:150px">full attention: each new token looks back at every earlier one</div>
+    <div id="arcs" style="position:absolute;left:0;top:0"></div>
+    <div id="toks" style="position:absolute;left:200px;top:420px;width:1520px;height:60px"></div>
+    <div id="tri" style="position:absolute;left:380px;top:540px;width:320px;height:300px"></div>
+    <div id="tri_l" style="position:absolute;left:760px;top:640px;font-size:36px;font-weight:700">compute <span class="am">∝ T²</span></div>
+    <div id="kv_l" style="position:absolute;left:1180px;top:580px;width:500px">
+      <div style="font-size:36px;font-weight:700">memory <span class="am">grows</span></div>
+      <div class="cap" style="font-size:24px;margin-top:6px">key-value cache, one entry per token</div>
+      <div class="bar" id="kvbar" style="left:0;top:110px;height:44px;background:var(--amber)"></div></div>
+  </div>
+  <div id="p_b">
+    <div class="card" id="pb_box" style="left:760px;top:250px;width:400px;height:300px">
+      <div style="position:absolute;left:0;right:0;top:110px;text-align:center;font-size:36px;font-weight:700">fixed-size state</div>
+      <div class="cap" style="position:absolute;left:0;right:0;top:170px;text-align:center;font-size:24px">same size at token 10 or 10,000</div></div>
+    <div id="pb_stream" style="position:absolute;left:0;top:380px;width:760px;height:60px"></div>
+    <div class="center" id="pb_t1" style="top:640px;font-size:52px;font-weight:800">Cheaper. <span class="bl">Constant memory.</span></div>
+    <div class="center" id="pb_t2" style="top:740px;font-size:52px;font-weight:800">But <span class="am">worse at recall</span>.</div>
+  </div>
+</div>
+
+<!-- ============ 2. CONTEXT ============ -->
+<div class="layer" id="context">
+  <div class="kicker">02 &nbsp;THE CONTEXT</div>
+  <div id="c_a">
+    <div class="center cap" style="top:150px">multi-query associative recall (MQAR)</div>
+    <div id="mq" style="position:absolute;left:0;top:0"></div>
+    <div class="cap" id="mq_l1" style="position:absolute;left:250px;top:470px;font-size:26px">key–value pairs</div>
+    <div class="cap" id="mq_l2" style="position:absolute;left:1290px;top:470px;font-size:26px">queries · answer the value</div>
+  </div>
+  <div id="c_b">
+    <div class="tile" id="c_t1" style="left:220px;top:600px;width:700px;height:260px">
+      <div class="cap" style="font-size:24px">Zoology (Arora et al., 2023)</div>
+      <div style="font-size:40px;font-weight:700;margin-top:14px">recall explains <span class="am">82%</span> of the perplexity gap</div></div>
+    <div class="tile" id="c_t2" style="left:1000px;top:600px;width:700px;height:260px">
+      <div class="cap" style="font-size:24px">Based (Arora et al., 2024)</div>
+      <div style="font-size:40px;font-weight:700;margin-top:14px"><span class="bl">small window</span> + <span style="color:var(--vio)">linear attention</span></div></div>
+  </div>
+</div>
+
+<!-- ============ 3. SOLUTION ============ -->
+<div class="layer" id="solution">
+  <div class="kicker">03 &nbsp;THE QUESTION <span>· LOOKBACK</span></div>
+  <div id="s_a">
+    <div class="center cap" style="top:160px">one fixed state budget · three ways to spend it</div>
+    <div class="tile" id="s_w" style="left:150px;top:260px;width:500px;height:520px">
+      <div style="font-size:40px;font-weight:800" class="bl">sliding window</div>
+      <div class="cap" style="font-size:24px;margin-top:8px">the last w keys and values, exactly</div>
+      <div id="s_wv" style="position:absolute;left:40px;top:210px;width:420px;height:120px"></div>
+      <div class="cap" style="position:absolute;left:40px;bottom:40px;font-size:24px">perfect nearby · blind beyond</div></div>
+    <div class="tile" id="s_l" style="left:710px;top:260px;width:500px;height:520px">
+      <div style="font-size:40px;font-weight:800;color:var(--vio)">linear attention</div>
+      <div class="cap" style="font-size:24px;margin-top:8px">the whole history, folded into one matrix</div>
+      <div id="s_lv" style="position:absolute;left:150px;top:180px;width:200px;height:200px"></div>
+      <div class="cap" style="position:absolute;left:40px;bottom:40px;font-size:24px">reaches far · but lossy</div></div>
+    <div class="tile" id="s_h" style="left:1270px;top:260px;width:500px;height:520px">
+      <div style="font-size:40px;font-weight:800;color:var(--teal)">hybrid</div>
+      <div class="cap" style="font-size:24px;margin-top:8px">a smaller window + a smaller matrix</div>
+      <div id="s_hv" style="position:absolute;left:40px;top:200px;width:420px;height:160px"></div>
+      <div class="cap" style="position:absolute;left:40px;bottom:40px;font-size:24px">the Based-style mix</div></div>
+  </div>
+  <div id="s_b">
+    <div id="logo" style="position:absolute;left:50%;top:280px;transform:translateX(-50%)"></div>
+    <div class="center cap" id="s_det" style="top:520px;font-size:30px">2-layer models · MQAR · trained on a laptop CPU</div>
+    <div class="center" id="s_pre" style="top:600px"><span class="pill">HYPOTHESES WRITTEN DOWN BEFORE TRAINING</span></div>
+  </div>
+</div>
+
+<!-- ============ 4. RESULTS ============ -->
+<div class="layer" id="results">
+  <div class="kicker">04 &nbsp;THE RESULTS</div>
+  <div id="r_a">
+    <div class="center" style="top:160px;font-size:40px;font-weight:700">Study 1 · <span class="am">the control failed</span></div>
+    <div class="center cap" style="top:220px;font-size:26px">full softmax attention, test accuracy · T = 128, 2,000 steps</div>
+    <div id="r1"></div>
+  </div>
+  <div id="r_b">
+    <div class="center cap" id="rb_t" style="top:150px;font-size:28px">Study 2 · training loss · T = 64, N = 8, 12,000 steps</div>
+    <div id="lc" style="position:absolute;left:330px;top:230px;width:1100px;height:560px"></div>
+  </div>
+  <div id="r_c">
+    <div class="center cap" style="top:150px;font-size:28px">Study 2 · test accuracy (chance among in-context values: 12.5%)</div>
+    <div id="r3"></div>
+    <div class="tile" id="r_t1" style="left:1240px;top:270px;width:540px;height:230px;padding:32px">
+      <div class="cap" style="font-size:22px">hybrid − window-32</div>
+      <div style="font-size:72px;font-weight:800;color:var(--red);margin-top:6px">−4.2 pts</div>
+      <div class="cap" style="font-size:22px">95% CI [−4.5, −3.8]</div></div>
+    <div class="tile" id="r_t2" style="left:1240px;top:540px;width:540px;height:230px;padding:32px">
+      <div class="cap" style="font-size:22px">hybrid − linear-8</div>
+      <div style="font-size:72px;font-weight:800;margin-top:6px">0.0 pts</div>
+      <div class="cap" style="font-size:22px">95% CI [−0.3, +0.2] · a tie</div></div>
+  </div>
+</div>
+
+<!-- ============ 5. OUTRO ============ -->
+<div class="layer" id="outro">
+  <div id="o_a">
+    <div class="center h1" id="o_b1" style="top:300px;font-size:64px">Small budgets measure <span class="am">how fast</span> a model learns,</div>
+    <div class="center h1" id="o_b2" style="top:400px;font-size:64px">not <span class="bl">how much</span> it can remember.</div>
+    <div class="center" id="o_b3" style="top:560px;font-size:44px;font-weight:600;color:#cfd3e2">Report the learning curves.</div>
+  </div>
+  <div id="o_b">
+    <div id="logo2" style="position:absolute;left:50%;top:250px;transform:translateX(-50%)"></div>
+    <div class="center" id="o_pc" style="top:560px;font-size:38px;color:var(--muted)">Paper · code · Colab. Open source.</div>
+    <div class="center mono" id="o_url" style="top:650px;font-size:36px;color:var(--blue)">github.com/TheVaibhavKapoor/lookback-subquadratic-recall</div>
+  </div>
+</div>
+
+<div class="sub" id="sub"></div>
+
+<script>
+const TL = /*TIMELINE*/null;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3);};
+const fi=(t,a,d=0.45)=>ease((t-a)/d);
+const $=id=>document.getElementById(id);
+function set(el,o,dy=0){if(el.dataset.base===undefined)el.dataset.base=el.style.transform||"";el.style.opacity=o;el.style.transform=`${el.dataset.base} translateY(${dy}px)`;}
+function rise(el,t,a,d=0.45){const e=fi(t,a,d);set(el,e,26*(1-e));return e;}
+function group(el,t,a,b){const on=t>=a&&t<b;el.style.display=on?"block":"none";if(on)el.style.opacity=Math.min(fi(t,a,0.3),clamp((b-t)/0.3));return on;}
+
+// ---------- real data: results/results.json, results/study2.json, study-2 training log (seed 0) ----------
+const S1=[["N = 8",11.3,12.5],["N = 16",5.8,6.25],["N = 32",3.5,3.125]];  // softmax acc, 1/N
+const S2=[["softmax",100.0,"#60A5FA"],["window-32",17.9,"#60A5FA"],["linear-4",13.9,"#A78BFA"],["linear-8",13.7,"#A78BFA"],
+          ["hybrid-4-8",13.7,"#34D399"],["hybrid-8-16",13.5,"#34D399"],["window-16",7.5,"#60A5FA"]];
+const LC={softmax:[[0,4.2],[500,3.836],[1000,3.853],[1500,3.751],[2000,3.783],[2500,3.606],[3000,3.222],[3500,3.047],[4000,0.867],[4500,0.274],[5000,0.106],[5500,0.082],[6000,0.048],[6500,0.074],[7000,0.068],[7500,0.073],[8000,0.017],[8500,0.016],[9000,0.008],[9500,0.002],[10000,0.005],[10500,0.001],[11000,0.002],[11500,0.001],[12000,0.001]],
+ "window-32":[[0,4.2],[500,3.992],[1000,3.891],[1500,3.844],[2000,3.876],[2500,3.821],[3000,3.714],[3500,3.764],[4000,3.724],[4500,3.586],[5000,3.701],[5500,3.54],[6000,3.65],[6500,3.376],[7000,3.253],[7500,3.406],[8000,3.173],[8500,3.248],[9000,3.194],[9500,3.017],[10000,3.162],[10500,3.045],[11000,3.043],[11500,3.181],[12000,2.959]],
+ "linear-8":[[0,4.2],[500,3.885],[1000,3.834],[1500,3.689],[2000,3.725],[2500,3.402],[3000,3.062],[3500,2.972],[4000,2.993],[4500,2.876],[5000,2.855],[5500,2.823],[6000,2.762],[6500,2.745],[7000,2.671],[7500,2.667],[8000,2.669],[8500,2.596],[9000,2.593],[9500,2.589],[10000,2.558],[10500,2.536],[11000,2.544],[11500,2.557],[12000,2.539]],
+ "hybrid-4-8":[[0,4.2],[500,3.88],[1000,3.48],[1500,3.196],[2000,3.195],[2500,3.058],[3000,3.037],[3500,2.857],[4000,2.923],[4500,2.794],[5000,2.899],[5500,2.73],[6000,2.747],[6500,2.726],[7000,2.665],[7500,2.635],[8000,2.577],[8500,2.601],[9000,2.501],[9500,2.51],[10000,2.532],[10500,2.523],[11000,2.409],[11500,2.472],[12000,2.454]]};
+const LCC={softmax:"#60A5FA","window-32":"#F59E0B","linear-8":"#A78BFA","hybrid-4-8":"#34D399"};
+const LCA={softmax:"100%","window-32":"17.9%","linear-8":"13.7%","hybrid-4-8":"13.7%"};
+const LOGO=(w)=>`<svg width="${w}" height="${w*160/640}" viewBox="0 0 640 160"><g transform="translate(34,40)"><g fill="#374151">
+ <rect x="0" y="50" width="16" height="16" rx="4"/><rect x="22" y="50" width="16" height="16" rx="4"/><rect x="44" y="50" width="16" height="16" rx="4"/>
+ <rect x="66" y="50" width="16" height="16" rx="4"/><rect x="88" y="50" width="16" height="16" rx="4"/><rect x="110" y="50" width="16" height="16" rx="4"/></g>
+ <rect x="0" y="50" width="16" height="16" rx="4" fill="#60A5FA"/><rect x="132" y="50" width="16" height="16" rx="4" fill="#F59E0B"/>
+ <path d="M140 46 C 120 -8, 28 -8, 8 46" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+ <path d="M2 38 l6 9 l9 -6" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text x="208" y="104" font-family="Inter" font-size="70" font-weight="800" fill="#fff" letter-spacing="-1">Lookback</text></svg>`;
+
+// ---------- static DOM ----------
+const NT=30; let tk=""; for(let i=0;i<NT;i++) tk+=`<div class="tok" id="tk${i}" style="left:${i*51}px"></div>`; $("toks").innerHTML=tk;
+// arcs from the last token back to every earlier one
+let ar=`<svg width="1920" height="1080" style="position:absolute;left:0;top:0">`;
+const XL=200+(NT-1)*51+20;
+for(let i=0;i<NT-1;i++){ const x=200+i*51+20, h=40+(XL-x)*0.16;
+  ar+=`<path id="ar${i}" d="M${XL} 415 C ${XL-(XL-x)*0.25} ${415-h}, ${x+(XL-x)*0.25} ${415-h}, ${x} 415" fill="none" stroke="#F59E0B" stroke-width="2.5" opacity="0" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`; }
+$("arcs").innerHTML=ar+"</svg>";
+let tri=""; const TN=15; for(let r=0;r<TN;r++) for(let c=0;c<=r;c++) tri+=`<div class="cell" id="tc${r}_${c}" style="left:${c*20}px;top:${r*20}px;width:17px;height:17px"></div>`; $("tri").innerHTML=tri;
+let st=""; for(let i=0;i<14;i++) st+=`<div class="tok" id="st${i}" style="left:${i*51}px;background:#374151"></div>`; $("pb_stream").innerHTML=st;
+// MQAR
+const KV=[["A","4"],["B","7"],["C","2"],["D","9"],["E","1"]], QS=[["C","2"],["A","4"],["B","7"]];
+let mq="";
+KV.forEach(([k,v],i)=>{ const x=250+i*190;
+  mq+=`<div class="kv" id="mk${i}" style="left:${x}px;top:330px;background:#1E3A8A;color:#BFDBFE">${k}</div>`;
+  mq+=`<div class="kv" id="mv${i}" style="left:${x+82}px;top:330px;background:#374151">${v}</div>`; });
+QS.forEach(([k,v],i)=>{ const x=1290+i*190;
+  mq+=`<div class="kv" id="qk${i}" style="left:${x}px;top:330px;background:#1E3A8A;color:#BFDBFE">${k}</div>`;
+  mq+=`<div class="kv" id="qv${i}" style="left:${x+82}px;top:330px;background:#78350F;color:#FDE68A">${v}</div>`;
+  mq+=`<div class="kv" id="qq${i}" style="left:${x+82}px;top:330px;background:transparent;border:3px dashed #6B7280;box-sizing:border-box;color:#6B7280">?</div>`; });
+mq+=`<svg width="1920" height="1080" style="position:absolute;left:0;top:0"><path id="mqarc" d="M1414 322 C 1300 150, 760 150, 700 322" fill="none" stroke="#F59E0B" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;
+$("mq").innerHTML=mq;
+// solution visuals
+let wv=""; for(let i=0;i<8;i++) wv+=`<div class="tok" id="wv${i}" style="left:${i*51}px;top:40px;background:${i<4?"#374151":"#60A5FA"}"></div>`;
+wv+=`<div id="wbr" style="position:absolute;left:200px;top:24px;width:214px;height:72px;border:3px solid #60A5FA;border-radius:12px;box-sizing:border-box"></div>`; $("s_wv").innerHTML=wv;
+let lv=""; for(let r=0;r<5;r++) for(let c=0;c<5;c++) lv+=`<div class="cell" style="left:${c*40}px;top:${r*40}px;width:34px;height:34px;background:#A78BFA;opacity:${0.35+0.6*(((r*7+c*3)%5)/4)}"></div>`; $("s_lv").innerHTML=lv;
+let hv=""; for(let i=0;i<4;i++) hv+=`<div class="tok" style="left:${i*51}px;top:50px;background:#34D399"></div>`;
+for(let r=0;r<3;r++) for(let c=0;c<3;c++) hv+=`<div class="cell" style="left:${260+c*40}px;top:${20+r*40}px;width:34px;height:34px;background:#A78BFA;opacity:${0.4+0.5*(((r*7+c*3)%5)/4)}"></div>`;
+hv+=`<div style="position:absolute;left:216px;top:52px;font-size:36px;font-weight:800">+</div>`; $("s_hv").innerHTML=hv;
+// study 1 bars
+let r1=""; S1.forEach(([n,v,ch],i)=>{ const y=330+i*170;
+  r1+=`<div style="position:absolute;left:300px;top:${y+16}px;width:200px;text-align:right;color:#cfd3e2;font-size:34px">${n}</div>`;
+  r1+=`<div class="bar" id="s1b${i}" style="left:540px;top:${y}px;height:76px;background:#60A5FA"></div>`;
+  r1+=`<div id="s1v${i}" style="position:absolute;top:${y+12}px;font-size:42px;font-weight:800">${v}%</div>`;
+  r1+=`<div id="s1c${i}" style="position:absolute;left:${540+ch*10}px;top:${y-14}px;height:104px;border-left:4px dashed #F59E0B"></div>`; });
+r1+=`<div id="s1lg" style="position:absolute;left:540px;top:850px;font-size:26px;color:#F59E0B">┆ chance (1/N) &nbsp; · &nbsp; target was ≥ 90%</div>`;
+$("r1").innerHTML=r1;
+// loss curves
+const LW=1100, LH=500, XS=s=>LW*s/12000, YS=l=>LH*(1-l/4.4);
+let lc=`<svg width="${LW+260}" height="${LH+80}" style="position:absolute;left:0;top:0;overflow:visible">`;
+lc+=`<rect id="plat" x="0" y="0" width="${XS(3500)}" height="${LH}" fill="#F59E0B" opacity="0"/>`;
+lc+=`<line x1="0" y1="${LH}" x2="${LW}" y2="${LH}" stroke="#3A4370" stroke-width="2"/><line x1="0" y1="0" x2="0" y2="${LH}" stroke="#3A4370" stroke-width="2"/>`;
+[0,4000,8000,12000].forEach(s=>{lc+=`<text x="${XS(s)}" y="${LH+40}" fill="#9CA3AF" font-size="22" text-anchor="middle" font-family="Inter">${s.toLocaleString()}</text>`;});
+lc+=`<text x="${LW/2}" y="${LH+76}" fill="#9CA3AF" font-size="22" text-anchor="middle" font-family="Inter">training step</text>`;
+lc+=`<text x="-20" y="${YS(4)+8}" fill="#9CA3AF" font-size="22" text-anchor="end" font-family="Inter">4</text><text x="-20" y="${YS(0)+8}" fill="#9CA3AF" font-size="22" text-anchor="end" font-family="Inter">0</text>`;
+lc+=`<text x="-20" y="${LH/2}" fill="#9CA3AF" font-size="22" text-anchor="end" font-family="Inter">loss</text>`;
+lc+=`<line x1="${XS(2000)}" y1="0" x2="${XS(2000)}" y2="${LH}" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="6 6" id="s1line" opacity="0"/>`;
+lc+=`<text id="s1txt" x="${XS(2000)+10}" y="30" fill="#9CA3AF" font-size="20" font-family="Inter" opacity="0">study 1 stopped here</text>`;
+lc+=`<text id="plattxt" x="${XS(1750)}" y="${LH-20}" fill="#F59E0B" font-size="26" font-weight="700" text-anchor="middle" font-family="Inter" opacity="0">plateau</text>`;
+Object.entries(LC).forEach(([k,p])=>{ lc+=`<path id="lc_${k}" d="M${p.map(([s,l])=>XS(s)+" "+YS(l)).join(" L")}" fill="none" stroke="${LCC[k]}" stroke-width="${k==="softmax"?5:4}" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+  const last=p[p.length-1]; const yo={softmax:0,"window-32":-6,"linear-8":-12,"hybrid-4-8":26}[k];
+  lc+=`<text id="lt_${k}" x="${LW+16}" y="${YS(last[1])+8+yo}" fill="${LCC[k]}" font-size="24" font-weight="700" font-family="Inter" opacity="0">${k} · ${LCA[k]}</text>`; });
+$("lc").innerHTML=lc+"</svg>";
+// study 2 bars
+let r3=""; S2.forEach(([n,v,c],i)=>{ const y=250+i*84;
+  r3+=`<div style="position:absolute;left:120px;top:${y+10}px;width:260px;text-align:right;color:${n.startsWith("hybrid")?"#34D399":"#cfd3e2"};font-size:30px;font-weight:${n.startsWith("hybrid")?700:400}">${n}</div>`;
+  r3+=`<div class="bar" id="s2b${i}" style="left:410px;top:${y}px;height:58px;background:${c}"></div>`;
+  r3+=`<div id="s2v${i}" style="position:absolute;top:${y+8}px;font-size:34px;font-weight:800">${v}%</div>`; });
+r3+=`<div id="s2c" style="position:absolute;left:${410+12.5*6.6}px;top:236px;height:${7*84}px;border-left:3px dashed #F59E0B"></div>`;
+$("r3").innerHTML=r3;
+$("logo").innerHTML=LOGO(820); $("logo2").innerHTML=LOGO(820);
+
+window.DURATION = TL.duration;
+window.renderAt=function(t){
+  const S={}; TL.scenes.forEach(s=>S[s.id]=s);
+  for(const s of TL.scenes){ const el=$(s.id); const on=t>=s.start&&t<s.end; el.style.display=on?"block":"none";
+    if(on) el.style.opacity = s.id==="outro" ? fi(t,s.start,0.4) : Math.min(fi(t,s.start,0.35), clamp((s.end-t)/0.35)); }
+  const sub=TL.subs.find(x=>t>=x.t0-0.15&&t<x.t1+0.25); $("sub").textContent=sub?sub.text:"";
+  $("sub").style.opacity=sub?Math.min(fi(t,sub.t0-0.15,0.15),clamp((sub.t1+0.25-t)/0.15)):0;
+
+  // ---- 1. problem
+  let s=S.problem, q=s.cues;
+  if(group($("p_a"),t,s.start,q[1])){
+    for(let i=0;i<NT;i++){ const e=fi(t,q[0]+0.1+i*0.06,0.25); $("tk"+i).style.opacity=e; $("tk"+i).style.background = i==NT-1 && t>q[0]+2.4 ? "#F59E0B" : "#374151"; }
+    for(let i=0;i<NT-1;i++){ const e=fi(t,q[0]+2.6+(NT-2-i)*0.07,0.6); const a=$("ar"+i); a.setAttribute("opacity",e>0?0.75:0); a.setAttribute("stroke-dashoffset",1-e); }
+    for(let r=0;r<TN;r++) for(let c=0;c<=r;c++) $(`tc${r}_${c}`).style.opacity=fi(t,q[0]+6.0+r*0.22,0.3);
+    rise($("tri_l"),t,q[0]+7.0);
+    rise($("kv_l"),t,q[0]+8.6); $("kvbar").style.width=(480*fi(t,q[0]+9.0,3.0))+"px"; }
+  if(group($("p_b"),t,q[1],s.end)){ rise($("pb_box"),t,q[1]+0.1);
+    for(let i=0;i<14;i++){ const ph=((t-q[1])*1.6 - i*0.35); const x=(ph%5)/5; const on=ph>0;
+      $("st"+i).style.left=(x*720)+"px"; $("st"+i).style.opacity=on? clamp(Math.min(x*6,(1-x)*6)) : 0; }
+    rise($("pb_t1"),t,q[1]+1.0); rise($("pb_t2"),t,q[1]+3.0); }
+  // ---- 2. context
+  s=S.context; q=s.cues;
+  KV.forEach((_,i)=>{ rise($("mk"+i),t,q[0]+1.0+i*0.35,0.3); rise($("mv"+i),t,q[0]+1.15+i*0.35,0.3); });
+  QS.forEach((_,i)=>{ const a=q[0]+4.6+i*0.9; rise($("qk"+i),t,a,0.3); const r=fi(t,a+0.4,0.3); const ans=fi(t,a+1.2+(i==2?1.6:0),0.3);
+    $("qq"+i).style.opacity=r*(1-ans); $("qv"+i).style.opacity=ans; });
+  $("mqarc").setAttribute("stroke-dashoffset",1-fi(t,q[0]+6.6,0.8)); $("mqarc").style.opacity = t<q[1]? 1 : 1-fi(t,q[1],0.4);
+  ["mv1"].forEach(id=>{ $(id).style.background = t>q[0]+7.2 && t<q[1] ? "#78350F" : "#374151"; });
+  rise($("mq_l1"),t,q[0]+2.4); rise($("mq_l2"),t,q[0]+5.2);
+  rise($("c_t1"),t,q[1]+0.6); rise($("c_t2"),t,q[1]+6.6);
+  // ---- 3. solution
+  s=S.solution; q=s.cues;
+  if(group($("s_a"),t,s.start,q[1])){ rise($("s_w"),t,q[0]+3.4); rise($("s_l"),t,q[0]+5.6); rise($("s_h"),t,q[0]+7.8);
+    for(let i=0;i<8;i++) $("wv"+i).style.opacity = i<4 ? 0.35 : 1; }
+  if(group($("s_b"),t,q[1],s.end)){ const l=fi(t,q[1],0.5); $("logo").style.opacity=l; $("logo").style.transform=`translateX(-50%) scale(${0.94+0.06*l})`;
+    rise($("s_det"),t,q[1]+1.6); rise($("s_pre"),t,q[1]+4.0); }
+  // ---- 4. results
+  s=S.results; q=s.cues;
+  if(group($("r_a"),t,s.start,q[1])){ S1.forEach(([n,v,ch],i)=>{ const g=ease((t-q[0]-1.0-i*0.6)/0.8); const W=v*10*g;
+      $("s1b"+i).style.width=W+"px"; $("s1v"+i).style.left=(570+Math.max(W,ch*10))+"px"; $("s1v"+i).style.opacity=g; $("s1c"+i).style.opacity=fi(t,q[0]+3.0,0.4); });
+    $("s1lg").style.opacity=fi(t,q[0]+3.0,0.4); }
+  if(group($("r_b"),t,q[1],q[3])){
+    const sm=$("lc_softmax"); sm.setAttribute("stroke-dashoffset",1-ease((t-q[1]-0.8)/5.5));
+    $("plat").setAttribute("opacity",0.10*fi(t,q[1]+2.2,0.5)); $("plattxt").setAttribute("opacity",fi(t,q[1]+2.2,0.5));
+    $("s1line").setAttribute("opacity",fi(t,q[1]+5.0,0.4)); $("s1txt").setAttribute("opacity",fi(t,q[1]+5.0,0.4));
+    ["window-32","linear-8","hybrid-4-8"].forEach((k,i)=>{ $("lc_"+k).setAttribute("stroke-dashoffset",1-ease((t-q[2]-1.2-i*0.4)/3.0)); $("lt_"+k).setAttribute("opacity",fi(t,q[2]+4.0+i*0.3,0.4)); });
+    $("lt_softmax").setAttribute("opacity",fi(t,q[2]+0.6,0.4)); }
+  if(group($("r_c"),t,q[3],s.end)){ S2.forEach(([n,v],i)=>{ const g=ease((t-q[3]-0.2-i*0.12)/0.7); const W=v*6.6*g;
+      $("s2b"+i).style.width=W+"px"; $("s2v"+i).style.left=(430+Math.max(W,12.5*6.6))+"px"; $("s2v"+i).style.opacity=g; });
+    $("s2c").style.opacity=fi(t,q[3]+0.8,0.4); rise($("r_t1"),t,q[3]+2.6); rise($("r_t2"),t,q[3]+4.8); }
+  // ---- 5. outro
+  s=S.outro; q=s.cues;
+  if(group($("o_a"),t,s.start,q[1])){ rise($("o_b1"),t,q[0]+0.1); rise($("o_b2"),t,q[0]+2.4); rise($("o_b3"),t,q[0]+5.6); }
+  if(t>=q[1]){ $("o_b").style.display="block"; const l=fi(t,q[1],0.5); $("logo2").style.opacity=l;
+    $("logo2").style.transform=`translateX(-50%) scale(${0.94+0.06*l})`;
+    rise($("o_pc"),t,q[1]+1.0); rise($("o_url"),t,q[1]+1.6); } else $("o_b").style.display="none";
+};
+renderAt(0);
+</script>
+</body></html>
