@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+  <rect width="640" height="160" rx="24" fill="#111827"/>
+  <g transform="translate(34,40)">
+    <!-- a sequence of tokens -->
+    <g fill="#374151">
+      <rect x="0" y="50" width="16" height="16" rx="4"/><rect x="22" y="50" width="16" height="16" rx="4"/>
+      <rect x="44" y="50" width="16" height="16" rx="4"/><rect x="66" y="50" width="16" height="16" rx="4"/>
+      <rect x="88" y="50" width="16" height="16" rx="4"/><rect x="110" y="50" width="16" height="16" rx="4"/>
+    </g>
+    <rect x="0" y="50" width="16" height="16" rx="4" fill="#60A5FA"/>
+    <rect x="132" y="50" width="16" height="16" rx="4" fill="#F59E0B"/>
+    <!-- the look back arc: query reaches the key far behind -->
+    <path d="M140 46 C 120 -8, 28 -8, 8 46" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+    <path d="M2 38 l6 9 l9 -6" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="208" y="92" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="800" fill="#FFFFFF" letter-spacing="-1">Lookback</text>
+  <text x="210" y="122" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#9CA3AF">how much memory does recall need without full attention?</text>
+</svg>
