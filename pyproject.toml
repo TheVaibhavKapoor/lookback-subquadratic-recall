@@ -1,0 +1,16 @@
+[project]
+name = "lookback-subquadratic-recall"
+version = "0.1.0"
+description = "Measure multi-query associative recall of softmax, sliding-window, linear (Taylor) and hybrid attention as a function of recurrent state size, in JAX on CPU."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["jax>=0.4.30", "optax>=0.2", "numpy>=1.26"]
+keywords = ["linear-attention", "subquadratic", "associative-recall", "mqar", "state-space-models", "long-context", "jax"]
+
+[project.optional-dependencies]
+experiments = ["matplotlib>=3.8"]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["lookback"]

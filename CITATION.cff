@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Lookback: How Much State Does Associative Recall Need? A Pre-Registered Comparison of Softmax, Sliding-Window, Linear and Hybrid Attention at Matched State Size"
+authors:
+  - family-names: Kapoor
+    given-names: Vaibhav
+year: 2026
+url: "https://github.com/TheVaibhavKapoor/lookback-subquadratic-recall"
+license: MIT
